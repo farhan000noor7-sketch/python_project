@@ -1,0 +1,170 @@
+tasks = []
+
+def add_task():
+    task = {
+        "course": input("Enter course name: "),
+        "professor": input("Enter professor name: "),
+        "deadline": input("Enter deadline: "),
+        "status": "Pending"
+    }
+
+    tasks.append(task)
+    print("Task added successfully!")
+
+def view_tasks():
+    if not tasks:
+        print("No tasks available.")
+        return
+    print("\n--- All Tasks ---")
+    for i, task in enumerate(tasks, 1):
+        print("\nTask Number:", i)
+        print("Course:", task["course"])
+        print("Professor:", task["professor"])
+        print("Deadline:", task["deadline"])
+        print("Status:", task["status"])
+
+
+def search_professor():
+
+    name = input("Enter professor name: ").lower()
+
+    found = False
+
+    for task in tasks:
+        if name in task["professor"].lower():
+            print("\nCourse:", task["course"])
+            print("Professor:", task["professor"])
+            print("Deadline:", task["deadline"])
+            print("Status:", task["status"])
+
+            found = True
+
+    if not found:
+        print("No courses found.")
+
+
+def tasks_left():
+    count = 0
+    for task in tasks:
+        if task["status"] == "Pending":
+            count += 1
+    print("Tasks Left to Complete:", count)
+
+
+def complete_task():
+
+    view_tasks()
+    if not tasks:
+        return
+
+    try:
+        num = int(input("Enter task number: "))
+
+        if 1 <= num <= len(tasks):
+            tasks[num - 1]["status"] = "Completed"
+            print("Task completed!")
+        else:
+            print("Invalid task number.")
+
+    except ValueError:
+        print("Please enter a valid number.")
+
+
+def delete_task():
+
+    view_tasks()
+
+    if not tasks:
+        return
+
+    try:
+        num = int(input("Enter task number to delete: "))
+
+        if 1 <= num <= len(tasks):
+            del tasks[num - 1]
+            print("Task deleted!")
+        else:
+            print("Invalid task number.")
+
+    except ValueError:
+        print("Please enter a valid number.")
+
+
+def save_tasks():
+
+    with open("tasks.txt", "w") as file:
+
+        for task in tasks:
+            file.write(task["course"] + "\n")
+            file.write(task["professor"] + "\n")
+            file.write(task["deadline"] + "\n")
+            file.write(task["status"] + "\n")
+
+    print("Tasks saved successfully!")
+
+
+def load_tasks():
+
+    try:
+        with open("tasks.txt", "r") as file:
+            lines = file.readlines()
+
+        for i in range(0, len(lines), 4):
+
+            if i + 3 < len(lines):
+
+                tasks.append({
+                    "course": lines[i].strip(),
+                    "professor": lines[i + 1].strip(),
+                    "deadline": lines[i + 2].strip(),
+                    "status": lines[i + 3].strip()
+                })
+
+    except FileNotFoundError:
+        print("No saved tasks found.")
+def main():
+    load_tasks()
+    while True:
+        print("\n===== University Task Manager =====")
+        print("1. Add Task")
+        print("2. View Tasks")
+        print("3. Search by Professor")
+        print("4. Tasks Left to Complete")
+        print("5. Mark Task as Completed")
+        print("6. Delete Task")
+        print("7. Save Tasks")
+        print("8. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            add_task()
+
+        elif choice == "2":
+            view_tasks()
+
+        elif choice == "3":
+            search_professor()
+
+        elif choice == "4":
+            tasks_left()
+
+        elif choice == "5":
+            complete_task()
+
+        elif choice == "6":
+            delete_task()
+
+        elif choice == "7":
+            save_tasks()
+
+        elif choice == "8":
+            save_tasks()
+            print("Thank you for using the program!")
+            break
+
+        else:
+            print("Invalid choice. Please try again.")
+
+
+main()
